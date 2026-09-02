@@ -1,1621 +1,384 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>BMW Racing - 3D Car Game</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blackout / File Corrupter</title>
     <style>
-        :root {
-            --bg-dark: #0a0a0f;
-            --card-bg: rgba(20, 20, 30, 0.92);
-            --accent: #e63946;
-            --accent-hover: #ff4d5a;
-            --text: #f0f0f0;
-            --text-dim: #aaa;
-            --gold: #ffd700;
-            --btn-bg: rgba(255, 255, 255, 0.08);
-            --btn-border: rgba(255, 255, 255, 0.18);
-            --shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
-            --radius: 16px;
-            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+      :root {
+        --paper: #f1efe9;
+        --paper-deep: #e7e4dc;
+        --ink: #11110f;
+        --muted: #706f69;
+        --line: rgba(17, 17, 15, 0.22);
+        --soft-line: rgba(17, 17, 15, 0.12);
+        --serif: Georgia, "Times New Roman", serif;
+        --mono: "Courier New", Courier, monospace;
+      }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-            -webkit-user-select: none;
-        }
+      * { box-sizing: border-box; }
+      html { background: var(--paper); }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(rgba(17,17,15,.06) .6px, transparent .7px) 0 0 / 6px 6px,
+          var(--paper);
+        font-family: Arial, Helvetica, sans-serif;
+      }
 
-        body {
-            background: var(--bg-dark);
-            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
-            overflow: hidden;
-            height: 100vh;
-            width: 100vw;
-            touch-action: manipulation;
-            -webkit-touch-callout: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text);
-        }
+      button, input { font: inherit; }
+      button { color: inherit; }
+      button:focus-visible, input:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 3px;
+      }
 
-        canvas {
-            display: block;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-        }
+      .shell { width: min(1296px, calc(100% - 40px)); margin: 0 auto; }
+      .topbar {
+        display: flex; align-items: center; justify-content: space-between;
+        min-height: 92px; border-bottom: 1px solid var(--line);
+      }
+      .brand { display: flex; align-items: center; gap: 13px; }
+      .brand-mark {
+        width: 35px; height: 35px; display: grid; place-content: center; gap: 5px;
+        background: var(--ink); color: var(--paper); transform: rotate(-10deg);
+      }
+      .brand-mark i { display: block; width: 13px; height: 1px; background: var(--paper); }
+      .eyebrow, .mono, .meta, small { font-family: var(--mono); text-transform: uppercase; letter-spacing: .11em; }
+      .eyebrow { margin: 0 0 6px; font-size: 9px; font-weight: 700; letter-spacing: .16em; }
+      .brand-name { margin: 0; font: 700 15px/1 var(--mono); letter-spacing: .17em; }
+      .meta { display: flex; align-items: center; gap: 15px; color: #373631; font-size: 9px; font-weight: 700; }
+      .live { display: inline-flex; align-items: center; gap: 7px; }
+      .live::before { content: ""; width: 6px; height: 6px; background: var(--ink); border-radius: 50%; }
+      .rule { width: 38px; height: 1px; background: var(--line); }
 
-        .overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 10;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            transition: opacity 0.4s ease, visibility 0.4s ease;
-            background: rgba(5, 5, 10, 0.7);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-        }
-        .overlay.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
+      .hero {
+        display: grid; grid-template-columns: 1fr minmax(300px, 640px) 1fr;
+        min-height: 420px; align-items: center; gap: 24px;
+      }
+      .hero-index { align-self: start; padding-top: 137px; color: var(--muted); font-size: 10px; }
+      .hero-copy { padding: 72px 0 62px; }
+      .hero-copy .eyebrow { margin-bottom: 20px; text-align: left; }
+      h1 {
+        margin: 0; font: 400 clamp(4.7rem, 9vw, 8rem)/.78 var(--serif);
+        letter-spacing: -.09em;
+      }
+      h1 em { font-style: italic; }
+      .lede { max-width: 380px; margin: 28px 0 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+      .stamp {
+        justify-self: end; display: grid; place-items: center; gap: 6px;
+        width: 128px; height: 128px; border: 1px solid var(--ink); border-radius: 50%;
+        transform: rotate(7deg); font: 700 8px/1 var(--mono); letter-spacing: .13em;
+      }
+      .stamp strong { border-top: 1px solid var(--ink); padding-top: 8px; font-size: 10px; }
 
-        .menu-card {
-            background: var(--card-bg);
-            border: 1px solid var(--btn-border);
-            border-radius: var(--radius);
-            padding: 32px 28px;
-            box-shadow: var(--shadow);
-            width: min(92vw, 420px);
-            text-align: center;
-            max-height: 92vh;
-            overflow-y: auto;
-            scrollbar-width: thin;
-        }
-        .menu-card::-webkit-scrollbar {
-            width: 4px;
-        }
-        .menu-card::-webkit-scrollbar-thumb {
-            background: #555;
-            border-radius: 4px;
-        }
+      .workbench { display: grid; grid-template-columns: 1.1fr 1fr; border: 1px solid var(--line); }
+      .panel { min-width: 0; padding: 35px 40px 32px; }
+      .upload { border-right: 1px solid var(--line); }
+      .result { grid-column: 1 / -1; border-top: 1px solid var(--line); }
+      .heading { display: flex; justify-content: space-between; align-items: start; margin-bottom: 24px; }
+      .heading-left { display: flex; align-items: center; gap: 13px; }
+      .number { color: var(--muted); font: 10px var(--mono); }
+      h2 { margin: 0; font: 400 22px var(--serif); letter-spacing: -.03em; }
+      .kicker { color: var(--muted); font: 9px var(--mono); letter-spacing: .12em; }
+      .dropzone {
+        position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        width: 100%; min-height: 215px; gap: 13px; padding: 30px;
+        border: 1px dashed #86847d; background: rgba(255,255,255,.12); cursor: pointer;
+        transition: background .2s, border-color .2s, transform .2s;
+      }
+      .dropzone:hover, .upload.dragging .dropzone { background: var(--paper-deep); border-color: var(--ink); }
+      .upload.dragging .dropzone { transform: scale(.99); }
+      .dropzone strong { font-size: 17px; }
+      .dropzone span { color: var(--muted); font-size: 13px; }
+      .dropzone u { color: var(--ink); text-underline-offset: 3px; }
+      .dropzone small { color: var(--muted); font-size: 9px; }
+      .file-card {
+        display: flex; align-items: center; gap: 15px; min-height: 215px; padding: 28px;
+        border: 1px solid var(--ink); background: rgba(255,255,255,.16);
+      }
+      .file-icon { display: grid; place-items: center; width: 46px; height: 55px; border: 1px solid var(--ink); font: 16px var(--mono); }
+      .file-details { flex: 1; min-width: 0; }
+      .file-details strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .file-details span { display: block; margin-top: 8px; color: var(--muted); font: 10px var(--mono); }
+      .file-ready::before { content: "●"; color: var(--ink); margin-right: 6px; }
+      .icon-button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; background: transparent; cursor: pointer; }
+      .icon-button:hover { background: var(--paper-deep); }
+      .privacy {
+        display: flex; gap: 8px; align-items: center; margin-top: 18px; color: var(--muted); font-size: 11px; line-height: 1.35;
+      }
+      .privacy b { color: var(--ink); }
 
-        .menu-title {
-            font-size: clamp(1.8rem, 5vw, 2.6rem);
-            font-weight: 800;
-            margin-bottom: 6px;
-            letter-spacing: 2px;
-            background: linear-gradient(135deg, #fff 30%, #e63946 60%, #ff6b6b 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            text-shadow: none;
-        }
-        .menu-subtitle {
-            font-size: 0.85rem;
-            color: var(--text-dim);
-            margin-bottom: 24px;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            font-weight: 500;
-        }
+      .intro { display: flex; align-items: center; gap: 12px; margin-bottom: 19px; }
+      .calibration { display: flex; align-items: end; gap: 3px; height: 17px; }
+      .calibration i { display: block; width: 3px; background: var(--ink); }
+      .calibration i:nth-child(1) { height: 8px; opacity: .35; }
+      .calibration i:nth-child(2) { height: 13px; opacity: .5; }
+      .calibration i:nth-child(3) { height: 17px; }
+      .calibration i:nth-child(4) { height: 11px; opacity: .7; }
+      .calibration i:nth-child(5) { height: 7px; opacity: .35; }
+      .intro p { flex: 1; margin: 0; color: var(--muted); font-size: 13px; }
+      .readout { font: 10px var(--mono); white-space: nowrap; }
+      .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .option {
+        position: relative; min-height: 148px; padding: 15px; text-align: left; border: 1px solid var(--line);
+        background: transparent; cursor: pointer; transition: background .2s, color .2s, transform .2s;
+      }
+      .option:hover { transform: translateY(-2px); background: var(--paper-deep); }
+      .option.selected { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+      .option-number { display: block; margin-bottom: 29px; color: var(--muted); font: 9px var(--mono); }
+      .option.selected .option-number, .option.selected small { color: #b9b7b0; }
+      .option strong { display: block; margin-bottom: 8px; font: 700 15px Arial, Helvetica, sans-serif; }
+      .option small { display: block; color: var(--muted); font: 10px/1.35 Arial, Helvetica, sans-serif; text-transform: none; letter-spacing: 0; }
+      .radio { position: absolute; top: 15px; right: 15px; width: 10px; height: 10px; border: 1px solid currentColor; border-radius: 50%; }
+      .selected .radio { background: var(--paper); box-shadow: inset 0 0 0 3px var(--ink); }
+      .warning { display: flex; align-items: center; gap: 8px; margin: 18px 0 22px; color: var(--muted); font: 10px var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+      .run {
+        display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 15px 17px;
+        border: 1px solid var(--ink); background: var(--ink); color: var(--paper); font-weight: 700; cursor: pointer;
+        transition: background .2s, color .2s, transform .2s;
+      }
+      .run:hover:not(:disabled) { background: transparent; color: var(--ink); transform: translateY(-2px); }
+      .run:disabled { opacity: .3; cursor: not-allowed; }
 
-        .btn {
-            display: block;
-            width: 100%;
-            padding: 16px 20px;
-            margin: 10px 0;
-            background: var(--btn-bg);
-            border: 1px solid var(--btn-border);
-            border-radius: 12px;
-            color: var(--text);
-            font-size: 1.05rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            position: relative;
-            overflow: hidden;
-        }
-        .btn:hover,
-        .btn:active {
-            background: rgba(255, 255, 255, 0.15);
-            border-color: rgba(255, 255, 255, 0.35);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(230, 57, 70, 0.35);
-        }
-        .btn.accent {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: #fff;
-        }
-        .btn.accent:hover,
-        .btn.accent:active {
-            background: var(--accent-hover);
-            border-color: var(--accent-hover);
-            box-shadow: 0 6px 24px rgba(230, 57, 70, 0.5);
-        }
-        .btn.quit-btn {
-            background: rgba(180, 40, 40, 0.25);
-            border-color: rgba(180, 40, 40, 0.5);
-            color: #ff6b6b;
-        }
-        .btn.quit-btn:hover,
-        .btn.quit-btn:active {
-            background: rgba(180, 40, 40, 0.45);
-            border-color: #ff4444;
-        }
-        .btn.back-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border-color: rgba(255, 255, 255, 0.15);
-            font-size: 0.9rem;
-            padding: 12px 16px;
-        }
+      .result-body { min-height: 120px; display: flex; align-items: center; }
+      .result-placeholder { display: grid; place-items: center; width: 100%; min-height: 105px; color: var(--muted); text-align: center; }
+      .result-placeholder strong { margin: 9px 0 6px; color: var(--ink); font: 400 20px var(--serif); }
+      .result-placeholder small { font-size: 9px; letter-spacing: .06em; }
+      .result-ready, .result-working, .result-complete, .result-error { width: 100%; }
+      .result-ready { display: flex; align-items: center; gap: 15px; }
+      .ready-icon, .complete-icon, .error-icon { display: grid; place-items: center; flex: 0 0 auto; width: 50px; height: 50px; border: 1px solid var(--ink); }
+      .result-ready strong, .result-complete strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .result-ready small, .result-complete small { display: block; margin-top: 6px; color: var(--muted); font: 11px Arial, Helvetica, sans-serif; text-transform: none; letter-spacing: 0; }
+      .working-row { display: flex; align-items: center; gap: 18px; }
+      .progress-wrap { flex: 1; }
+      .progress-track { width: 100%; height: 5px; margin-top: 12px; background: var(--paper-deep); }
+      .progress-track span { display: block; width: 0; height: 100%; background: var(--ink); transition: width .18s; }
+      .progress-number { font: 13px var(--mono); }
+      .complete { display: flex; align-items: center; gap: 16px; }
+      .complete-copy { flex: 1; min-width: 0; }
+      .complete-copy p { margin: 0 0 7px; font: 9px var(--mono); letter-spacing: .12em; }
+      .download { display: inline-flex; align-items: center; gap: 9px; padding: 13px 17px; border: 1px solid var(--ink); background: transparent; cursor: pointer; font-weight: 700; }
+      .download:hover { background: var(--ink); color: var(--paper); }
+      .error { display: flex; align-items: center; gap: 14px; }
+      .error p { margin: 0 0 5px; font-weight: 700; }
+      .error small { color: var(--muted); font: 11px Arial, Helvetica, sans-serif; text-transform: none; letter-spacing: 0; }
+      .reset { display: block; margin: 18px 0 0 auto; border: 0; background: transparent; cursor: pointer; color: var(--muted); font: 10px var(--mono); text-transform: uppercase; }
+      .reset:hover { color: var(--ink); }
 
-        .skin-grid,
-        .map-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-            gap: 12px;
-            margin: 16px 0;
-        }
-        .skin-option,
-        .map-option {
-            background: var(--btn-bg);
-            border: 2px solid var(--btn-border);
-            border-radius: 12px;
-            padding: 16px 10px;
-            cursor: pointer;
-            transition: var(--transition);
-            text-align: center;
-            position: relative;
-        }
-        .skin-option:hover,
-        .skin-option:active,
-        .map-option:hover,
-        .map-option:active {
-            border-color: var(--accent);
-            transform: translateY(-3px);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-        }
-        .skin-option.selected,
-        .map-option.selected {
-            border-color: var(--accent);
-            background: rgba(230, 57, 70, 0.2);
-            box-shadow: 0 0 20px rgba(230, 57, 70, 0.3);
-        }
-        .skin-swatch {
-            width: 50px;
-            height: 30px;
-            border-radius: 8px;
-            margin: 0 auto 8px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-        }
-        .skin-name,
-        .map-name {
-            font-size: 0.8rem;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            color: var(--text);
-        }
-        .map-icon {
-            font-size: 2rem;
-            margin-bottom: 8px;
-            display: block;
-        }
-        .map-desc {
-            font-size: 0.65rem;
-            color: var(--text-dim);
-            margin-top: 4px;
-            letter-spacing: 0.5px;
-        }
+      footer { display: flex; justify-content: space-between; gap: 15px; padding: 25px 0 40px; color: var(--muted); font: 9px var(--mono); letter-spacing: .05em; }
+      .footer-mark { margin-left: 18px; color: var(--ink); }
+      .hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
-        .hud {
-            position: fixed;
-            z-index: 5;
-            pointer-events: none;
-            color: #fff;
-            font-weight: 600;
-            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-        }
-        .hud-timer {
-            top: 16px;
-            right: 16px;
-            text-align: right;
-            font-size: clamp(0.9rem, 2.5vw, 1.3rem);
-            letter-spacing: 1px;
-        }
-        .hud-timer .lap-time {
-            font-size: clamp(1.2rem, 3.5vw, 2rem);
-            font-weight: 800;
-            color: #fff;
-        }
-        .hud-timer .best-lap {
-            font-size: 0.8rem;
-            color: var(--gold);
-            font-weight: 600;
-        }
-        .hud-timer .lap-counter {
-            font-size: 0.75rem;
-            color: #ccc;
-            letter-spacing: 1px;
-        }
-        .hud-speed {
-            bottom: 20px;
-            left: 20px;
-            font-size: clamp(0.8rem, 2vw, 1.1rem);
-            letter-spacing: 1px;
-            color: #ddd;
-        }
-        .hud-speed .speed-val {
-            font-size: clamp(1.4rem, 4vw, 2rem);
-            font-weight: 800;
-            color: #fff;
-        }
-
-        .touch-controls {
-            position: fixed;
-            z-index: 6;
-            bottom: 20px;
-            left: 0;
-            right: 0;
-            display: flex;
-            justify-content: space-between;
-            padding: 0 16px;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.4s ease;
-        }
-        .touch-controls.active {
-            opacity: 1;
-        }
-        .touch-group {
-            display: flex;
-            gap: 10px;
-            pointer-events: auto;
-        }
-        .touch-btn {
-            width: 62px;
-            height: 62px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.15);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            color: #fff;
-            font-size: 1.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: background 0.15s ease, transform 0.15s ease;
-            -webkit-backdrop-filter: blur(8px);
-            backdrop-filter: blur(8px);
-            font-weight: 700;
-            letter-spacing: 0;
-            touch-action: manipulation;
-        }
-        .touch-btn:active {
-            background: rgba(255, 255, 255, 0.35);
-            transform: scale(0.92);
-        }
-        .touch-btn.gas {
-            background: rgba(40, 200, 80, 0.35);
-            border-color: rgba(40, 200, 80, 0.6);
-        }
-        .touch-btn.gas:active {
-            background: rgba(40, 200, 80, 0.6);
-        }
-        .touch-btn.brake {
-            background: rgba(220, 50, 50, 0.35);
-            border-color: rgba(220, 50, 50, 0.6);
-        }
-        .touch-btn.brake:active {
-            background: rgba(220, 50, 50, 0.6);
-        }
-        .touch-btn.steer {
-            background: rgba(80, 130, 220, 0.35);
-            border-color: rgba(80, 130, 220, 0.6);
-        }
-        .touch-btn.steer:active {
-            background: rgba(80, 130, 220, 0.6);
-        }
-
-        @media (max-width: 600px) {
-            .menu-card {
-                padding: 20px 16px;
-                border-radius: 14px;
-            }
-            .btn {
-                padding: 13px 16px;
-                font-size: 0.9rem;
-                margin: 7px 0;
-                border-radius: 10px;
-            }
-            .skin-grid,
-            .map-grid {
-                grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-                gap: 8px;
-            }
-            .touch-btn {
-                width: 52px;
-                height: 52px;
-                font-size: 1.2rem;
-            }
-            .touch-group {
-                gap: 7px;
-            }
-        }
-        @media (max-width: 380px) {
-            .touch-btn {
-                width: 44px;
-                height: 44px;
-                font-size: 1rem;
-            }
-            .touch-group {
-                gap: 5px;
-            }
-            .hud-timer {
-                top: 10px;
-                right: 10px;
-            }
-        }
+      @media (max-width: 800px) {
+        .shell { width: min(100% - 28px, 600px); }
+        .topbar { min-height: 74px; }
+        .meta .rule, .meta .mono { display: none; }
+        .hero { display: block; min-height: auto; padding: 65px 0 50px; }
+        .hero-index { padding: 0 0 25px; }
+        .hero-copy { padding: 0; }
+        h1 { font-size: clamp(4.2rem, 18vw, 6.7rem); }
+        .lede { margin-top: 24px; padding-right: 50px; }
+        .stamp { position: absolute; right: 24px; margin-top: -55px; width: 86px; height: 86px; font-size: 6px; }
+        .stamp strong { font-size: 8px; padding-top: 5px; }
+        .workbench { display: block; }
+        .panel { padding: 26px 20px; }
+        .upload { border-right: 0; border-bottom: 1px solid var(--line); }
+        .result { border-top: 0; }
+        .options { grid-template-columns: 1fr; }
+        .option { min-height: 94px; }
+        .option-number { margin-bottom: 8px; }
+        .complete { align-items: flex-start; flex-wrap: wrap; }
+        .complete-copy { min-width: calc(100% - 70px); }
+        .download { margin-left: 66px; }
+        footer { display: block; line-height: 1.7; }
+        .footer-right { margin-top: 12px; }
+      }
     </style>
-</head>
-<body>
-
-    <canvas id="gameCanvas"></canvas>
-
-    <!-- Main Menu Overlay -->
-    <div class="overlay" id="mainMenu">
-        <div class="menu-card">
-            <div class="menu-title">🏎️ BMW RACING</div>
-            <div class="menu-subtitle">3D Speed Experience</div>
-            <button class="btn accent" onclick="goToMapSelect()">▶ Play</button>
-            <button class="btn" onclick="goToSkinSelect()">🎨 Choose Skin</button>
-            <button class="btn" onclick="goToMapSelect()">🗺️ Select Map</button>
-            <button class="btn quit-btn" onclick="quitGame()">✕ Quit</button>
-            <div style="margin-top:12px;font-size:0.7rem;color:#666;letter-spacing:1px;">
-                🎮 PC: WASD/Arrows | 📱 Mobile: Touch
-            </div>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"><i></i><i></i></div>
+          <div><p class="eyebrow">LOCAL UTILITY / 001</p><p class="brand-name">BLACKOUT</p></div>
         </div>
-    </div>
+        <div class="meta"><span class="live">BROWSER ONLY</span><span class="rule"></span><span>NO UPLOADS / NO TRACE</span></div>
+      </header>
 
-    <!-- Skin Selection Overlay -->
-    <div class="overlay hidden" id="skinSelect">
-        <div class="menu-card">
-            <div class="menu-title" style="font-size:1.5rem;">🎨 Choose Skin</div>
-            <div class="menu-subtitle" style="margin-bottom:12px;">Select Your BMW Color</div>
-            <div class="skin-grid" id="skinGrid"></div>
-            <button class="btn accent" onclick="confirmSkin()">✓ Confirm Skin</button>
-            <button class="btn back-btn" onclick="backToMenu('skinSelect')">← Back</button>
+      <section class="hero">
+        <div class="hero-index mono">01—03</div>
+        <div class="hero-copy">
+          <p class="eyebrow">CONTROLLED FILE DEGRADATION</p>
+          <h1>Break it.<br><em>On purpose.</em></h1>
+          <p class="lede">A precise little instrument for introducing damage to local files. For testing, demos, and experiments where perfect is not the point.</p>
         </div>
-    </div>
+        <div class="stamp"><span>KEEP</span><span>THE</span><span>ORIGINAL</span><strong>SAFE</strong></div>
+      </section>
 
-    <!-- Map Selection Overlay -->
-    <div class="overlay hidden" id="mapSelect">
-        <div class="menu-card">
-            <div class="menu-title" style="font-size:1.5rem;">🗺️ Select Map</div>
-            <div class="menu-subtitle" style="margin-bottom:12px;">5 Unique Circuits</div>
-            <div class="map-grid" id="mapGrid"></div>
-            <button class="btn accent" onclick="confirmMap()">🏁 Start Race</button>
-            <button class="btn back-btn" onclick="backToMenu('mapSelect')">← Back</button>
-        </div>
-    </div>
+      <div class="workbench">
+        <section class="panel upload" id="uploadPanel">
+          <div class="heading"><div class="heading-left"><span class="number">01</span><h2>Source file</h2></div><span class="kicker">INPUT</span></div>
+          <button class="dropzone" id="dropzone" type="button">
+            <span aria-hidden="true" style="font-size:26px">↑</span>
+            <strong>Drop a file here</strong>
+            <span>or <u>choose from your device</u></span>
+            <small>PDF · IMAGE · VIDEO · POWERPOINT</small>
+          </button>
+          <input class="hidden" id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.mp4,.mov,.webm,.avi,.ppt,.pptx,application/pdf,image/*,video/*">
+          <div class="privacy">▣ <span><b>Private by design.</b> Nothing leaves this tab. Processing happens locally.</span></div>
+        </section>
 
-    <!-- Quit Overlay -->
-    <div class="overlay hidden" id="quitScreen">
-        <div class="menu-card">
-            <div class="menu-title" style="font-size:2rem;">🏁</div>
-            <div style="font-size:1.2rem;font-weight:700;margin:16px 0;">Thanks for Playing!</div>
-            <div style="color:#aaa;font-size:0.9rem;margin-bottom:20px;">Your best lap time is saved.</div>
-            <button class="btn accent" onclick="backToMenu('quitScreen')">← Back to Menu</button>
-        </div>
-    </div>
+        <section class="panel controls">
+          <div class="heading"><div class="heading-left"><span class="number">02</span><h2>Damage profile</h2></div><span class="kicker">CONTROL</span></div>
+          <div class="intro"><span class="calibration" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p>Choose how far to push it.</p><span class="readout" id="readout">46% / MEDIUM</span></div>
+          <div class="options" role="radiogroup" aria-label="Corruption intensity">
+            <button class="option" data-level="light" role="radio" aria-checked="false"><span class="option-number">01</span><strong>Light</strong><small>A few visible faults. Structure mostly intact.</small><span class="radio"></span></button>
+            <button class="option selected" data-level="medium" role="radio" aria-checked="true"><span class="option-number">02</span><strong>Medium</strong><small>Noticeable damage. Expect missing pieces.</small><span class="radio"></span></button>
+            <button class="option" data-level="severe" role="radio" aria-checked="false"><span class="option-number">03</span><strong>Severe</strong><small>Maximum disruption. Recovery is unlikely.</small><span class="radio"></span></button>
+          </div>
+          <div class="warning">⚡ Damage is irreversible. The resulting copy may be unreadable.</div>
+          <button class="run" id="runButton" type="button" disabled><span id="runLabel">Corrupt this file</span><span id="runIcon">→</span></button>
+        </section>
 
-    <!-- HUD -->
-    <div class="hud hud-timer" id="hudTimer">
-        <div class="lap-counter" id="lapCounter">LAP 1</div>
-        <div class="lap-time" id="lapTime">0:00.00</div>
-        <div class="best-lap" id="bestLap">🏆 Best: --:--.--</div>
-    </div>
-    <div class="hud hud-speed">
-        <span class="speed-val" id="speedVal">0</span> <span style="font-size:0.7rem;">km/h</span>
-    </div>
+        <section class="panel result">
+          <div class="heading"><div class="heading-left"><span class="number">03</span><h2>Result</h2></div><span class="kicker" id="status">AWAITING FILE</span></div>
+          <div class="result-body" id="resultBody">
+            <div class="result-placeholder"><div style="font-size:25px">□</div><strong>Nothing damaged yet.</strong><small>Your corrupted copy will appear here when the instrument has finished.</small></div>
+          </div>
+          <button class="reset" id="resetButton" type="button" hidden>↻ Start over</button>
+        </section>
+      </div>
 
-    <!-- Touch Controls -->
-    <div class="touch-controls" id="touchControls">
-        <div class="touch-group">
-            <button class="touch-btn steer" id="btnLeft" ontouchstart="touchLeft(true)" ontouchend="touchLeft(false)" onmousedown="touchLeft(true)" onmouseup="touchLeft(false)">◀</button>
-            <button class="touch-btn steer" id="btnRight" ontouchstart="touchRight(true)" ontouchend="touchRight(false)" onmousedown="touchRight(true)" onmouseup="touchRight(false)">▶</button>
-        </div>
-        <div class="touch-group">
-            <button class="touch-btn brake" id="btnBrake" ontouchstart="touchBrake(true)" ontouchend="touchBrake(false)" onmousedown="touchBrake(true)" onmouseup="touchBrake(false)">🛑</button>
-            <button class="touch-btn gas" id="btnGas" ontouchstart="touchGas(true)" ontouchend="touchGas(false)" onmousedown="touchGas(true)" onmouseup="touchGas(false)">🚀</button>
-        </div>
-    </div>
+      <footer>
+        <div>◇ A deliberately imperfect tool for imperfect files.</div>
+        <div class="footer-right">SUPPORTED: PDF / JPG / PNG / WEBP / MP4 / MOV / PPTX <span class="footer-mark">B—F / 2025</span></div>
+      </footer>
+    </main>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
-    </script>
     <script>
-        // ============================================
-        // GAME STATE & CONFIGURATION
-        // ============================================
-        const SKIN_COLORS = [
-            { name: 'Obsidian Black', color: 0x1a1a1a, accent: 0x2d2d2d },
-            { name: 'Pearl White', color: 0xf0f0f0, accent: 0xd4d4d4 },
-            { name: 'Racing Green', color: 0x1a6b1a, accent: 0x2a8a2a },
-            { name: 'Crimson Red', color: 0xa01515, accent: 0xd02020 },
-            { name: 'Deep Sapphire', color: 0x1a3a7a, accent: 0x2a4a9a },
-        ];
-
-        const MAP_DEFS = [
-            { name: 'Classic Oval', icon: '🏟️', desc: 'High-speed banking', pts: [
-                    [-110, 0, 0],
-                    [-80, 0, -55],
-                    [-20, 0, -75],
-                    [40, 0, -70],
-                    [90, 0, -40],
-                    [110, 0, 0],
-                    [90, 0, 40],
-                    [40, 0, 70],
-                    [-20, 0, 75],
-                    [-80, 0, 55]
-                ] },
-            { name: 'Figure Eight', icon: '♾️', desc: 'Technical crossover', pts: [
-                    [-80, 0, 0],
-                    [-90, 0, -50],
-                    [-40, 0, -60],
-                    [0, 0, -40],
-                    [30, 0, -10],
-                    [50, 0, 20],
-                    [30, 0, 50],
-                    [-10, 0, 60],
-                    [-50, 0, 50],
-                    [-40, 0, 10]
-                ] },
-            { name: 'Desert Circuit', icon: '🏜️', desc: 'Flowing corners', pts: [
-                    [-70, 0, 0],
-                    [-90, 0, 30],
-                    [-60, 0, 65],
-                    [-10, 0, 85],
-                    [40, 0, 70],
-                    [75, 0, 35],
-                    [85, 0, -15],
-                    [100, 0, -50],
-                    [55, 0, -80],
-                    [10, 0, -60],
-                    [-30, 0, -75],
-                    [-55, 0, -40]
-                ] },
-            { name: 'City Loop', icon: '🏙️', desc: 'Street circuit', pts: [
-                    [-90, 0, -60],
-                    [10, 0, -80],
-                    [80, 0, -65],
-                    [100, 0, -20],
-                    [85, 0, 25],
-                    [95, 0, 60],
-                    [40, 0, 75],
-                    [-20, 0, 60],
-                    [-80, 0, 70],
-                    [-100, 0, 30],
-                    [-95, 0, -15]
-                ] },
-            { name: 'Mountain Pass', icon: '⛰️', desc: 'Challenging hairpins', pts: [
-                    [-80, 0, 0],
-                    [-100, 0, 25],
-                    [-65, 0, 55],
-                    [-85, 0, 85],
-                    [-40, 0, 100],
-                    [0, 0, 75],
-                    [30, 0, 95],
-                    [65, 0, 70],
-                    [90, 0, 35],
-                    [75, 0, -5],
-                    [95, 0, -40],
-                    [55, 0, -70],
-                    [20, 0, -85],
-                    [-20, 0, -55],
-                    [-50, 0, -70],
-                    [-70, 0, -35]
-                ] },
-        ];
-
-        let selectedSkinIndex = 0;
-        let selectedMapIndex = 0;
-        let gameState = 'menu';
-        let isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-        let touchState = { left: false, right: false, gas: false, brake: false };
-        let keyState = { up: false, down: false, left: false, right: false };
-
-        // ============================================
-        // THREE.JS SCENE SETUP
-        // ============================================
-        const canvas = document.getElementById('gameCanvas');
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.1;
-        renderer.outputEncoding = THREE.sRGBEncoding;
-
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x1a1a2e);
-        scene.fog = new THREE.Fog(0x1a1a2e, 180, 420);
-
-        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 600);
-        camera.position.set(0, 12, -18);
-
-        // Lights
-        const ambientLight = new THREE.AmbientLight(0x404060, 0.7);
-        scene.add(ambientLight);
-
-        const hemisphereLight = new THREE.HemisphereLight(0x8899cc, 0x334422, 0.6);
-        scene.add(hemisphereLight);
-
-        const sunLight = new THREE.DirectionalLight(0xffeedd, 1.4);
-        sunLight.position.set(80, 120, 60);
-        sunLight.castShadow = true;
-        sunLight.shadow.mapSize.width = 2048;
-        sunLight.shadow.mapSize.height = 2048;
-        sunLight.shadow.camera.near = 0.5;
-        sunLight.shadow.camera.far = 400;
-        sunLight.shadow.camera.left = -180;
-        sunLight.shadow.camera.right = 180;
-        sunLight.shadow.camera.top = 180;
-        sunLight.shadow.camera.bottom = -180;
-        sunLight.shadow.bias = -0.0003;
-        sunLight.shadow.normalBias = 0.02;
-        scene.add(sunLight);
-
-        const fillLight = new THREE.DirectionalLight(0x8899cc, 0.35);
-        fillLight.position.set(-40, 60, -40);
-        scene.add(fillLight);
-
-        // ============================================
-        // GROUND & ENVIRONMENT
-        // ============================================
-        const groundGeometry = new THREE.PlaneGeometry(500, 500);
-        const groundMaterial = new THREE.MeshStandardMaterial({
-            color: 0x2a3a2a,
-            roughness: 0.9,
-            metalness: 0.0,
-        });
-        const ground = new THREE.Mesh(groundGeometry, groundMaterial);
-        ground.rotation.x = -Math.PI / 2;
-        ground.position.y = -0.15;
-        ground.receiveShadow = true;
-        scene.add(ground);
-
-        // Stars / atmosphere
-        const starsGeometry = new THREE.BufferGeometry();
-        const starCount = 600;
-        const starPositions = new Float32Array(starCount * 3);
-        for (let i = 0; i < starCount; i++) {
-            starPositions[i * 3] = (Math.random() - 0.5) * 500;
-            starPositions[i * 3 + 1] = Math.random() * 180 + 10;
-            starPositions[i * 3 + 2] = (Math.random() - 0.5) * 500;
-        }
-        starsGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-        const starsMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.4, transparent: true, opacity: 0.6 });
-        const stars = new THREE.Points(starsGeometry, starsMaterial);
-        scene.add(stars);
-
-        // ============================================
-        // CAR MODEL (BMW Style)
-        // ============================================
-        const carGroup = new THREE.Group();
-        let carBodyMesh, carCabinMesh, carWheelMeshes = [];
-        let carMaterials = [];
-
-        function buildCar(skinIndex) {
-            // Clear old car
-            while (carGroup.children.length > 0) {
-                const child = carGroup.children[0];
-                if (child.geometry) child.geometry.dispose();
-                if (child.material) {
-                    if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
-                    else child.material.dispose();
-                }
-                carGroup.remove(child);
-            }
-            carWheelMeshes = [];
-            carMaterials = [];
-
-            const skin = SKIN_COLORS[skinIndex];
-            const bodyColor = skin.color;
-            const accentColor = skin.accent;
-
-            // Main body material
-            const bodyMat = new THREE.MeshStandardMaterial({
-                color: bodyColor,
-                roughness: 0.25,
-                metalness: 0.75,
-                envMapIntensity: 1.2,
-            });
-            const accentMat = new THREE.MeshStandardMaterial({
-                color: accentColor,
-                roughness: 0.3,
-                metalness: 0.6,
-            });
-            const glassMat = new THREE.MeshStandardMaterial({
-                color: 0x1a2a3a,
-                roughness: 0.1,
-                metalness: 0.9,
-                envMapIntensity: 1.5,
-            });
-            const wheelMat = new THREE.MeshStandardMaterial({
-                color: 0x1a1a1a,
-                roughness: 0.7,
-                metalness: 0.4,
-            });
-            const chromeMat = new THREE.MeshStandardMaterial({
-                color: 0xcccccc,
-                roughness: 0.1,
-                metalness: 0.95,
-            });
-            const lightMat = new THREE.MeshStandardMaterial({
-                color: 0xffffdd,
-                roughness: 0.2,
-                metalness: 0.3,
-                emissive: 0xffeecc,
-                emissiveIntensity: 0.7,
-            });
-            const tailLightMat = new THREE.MeshStandardMaterial({
-                color: 0xff2200,
-                roughness: 0.3,
-                metalness: 0.2,
-                emissive: 0xff2200,
-                emissiveIntensity: 0.8,
-            });
-
-            carMaterials = [bodyMat, accentMat, glassMat, wheelMat, chromeMat, lightMat, tailLightMat];
-
-            // Main body - low wide sedan shape
-            const bodyGeo = new THREE.BoxGeometry(2.0, 0.55, 4.5);
-            const body = new THREE.Mesh(bodyGeo, bodyMat);
-            body.position.y = 0.5;
-            body.castShadow = true;
-            body.receiveShadow = true;
-            carGroup.add(body);
-            carBodyMesh = body;
-
-            // Lower body skirt
-            const skirtGeo = new THREE.BoxGeometry(2.1, 0.25, 4.4);
-            const skirt = new THREE.Mesh(skirtGeo, accentMat);
-            skirt.position.y = 0.22;
-            skirt.castShadow = true;
-            carGroup.add(skirt);
-
-            // Hood scoop detail
-            const hoodGeo = new THREE.BoxGeometry(0.7, 0.12, 1.2);
-            const hood = new THREE.Mesh(hoodGeo, accentMat);
-            hood.position.set(0, 0.8, 1.0);
-            hood.castShadow = true;
-            carGroup.add(hood);
-
-            // Cabin (BMW sedan style - slightly raked)
-            const cabinGeo = new THREE.BoxGeometry(1.7, 0.5, 2.2);
-            const cabin = new THREE.Mesh(cabinGeo, glassMat);
-            cabin.position.set(0, 1.0, -0.2);
-            cabin.rotation.x = 0.06;
-            cabin.castShadow = true;
-            carGroup.add(cabin);
-            carCabinMesh = cabin;
-
-            // Cabin frame (pillars)
-            const pillarGeo = new THREE.BoxGeometry(0.08, 0.55, 0.08);
-            for (let px of [-0.75, 0.75]) {
-                for (let pz of [-1.2, 0.7]) {
-                    const pillar = new THREE.Mesh(pillarGeo, bodyMat);
-                    pillar.position.set(px, 1.05, pz);
-                    pillar.castShadow = true;
-                    carGroup.add(pillar);
-                }
-            }
-
-            // Windshield
-            const windshieldGeo = new THREE.BoxGeometry(1.6, 0.35, 0.05);
-            const windshield = new THREE.Mesh(windshieldGeo, glassMat);
-            windshield.position.set(0, 1.0, 0.85);
-            windshield.rotation.x = -0.3;
-            carGroup.add(windshield);
-
-            const rearWindowGeo = new THREE.BoxGeometry(1.55, 0.3, 0.05);
-            const rearWindow = new THREE.Mesh(rearWindowGeo, glassMat);
-            rearWindow.position.set(0, 1.0, -1.25);
-            rearWindow.rotation.x = 0.25;
-            carGroup.add(rearWindow);
-
-            // BMW kidney grille (twin)
-            const grilleGeo = new THREE.BoxGeometry(0.35, 0.28, 0.06);
-            const grille1 = new THREE.Mesh(grilleGeo, chromeMat);
-            grille1.position.set(-0.3, 0.55, 2.26);
-            carGroup.add(grille1);
-            const grille2 = new THREE.Mesh(grilleGeo, chromeMat);
-            grille2.position.set(0.3, 0.55, 2.26);
-            carGroup.add(grille2);
-
-            // Grille surround
-            const grilleSurroundGeo = new THREE.BoxGeometry(1.1, 0.32, 0.04);
-            const grilleSurround = new THREE.Mesh(grilleSurroundGeo, chromeMat);
-            grilleSurround.position.set(0, 0.55, 2.27);
-            carGroup.add(grilleSurround);
-
-            // Headlights
-            const headlightGeo = new THREE.BoxGeometry(0.55, 0.2, 0.1);
-            const hl1 = new THREE.Mesh(headlightGeo, lightMat);
-            hl1.position.set(-0.65, 0.6, 2.24);
-            carGroup.add(hl1);
-            const hl2 = new THREE.Mesh(headlightGeo, lightMat);
-            hl2.position.set(0.65, 0.6, 2.24);
-            carGroup.add(hl2);
-
-            // Taillights
-            const tailGeo = new THREE.BoxGeometry(0.6, 0.18, 0.08);
-            const tl1 = new THREE.Mesh(tailGeo, tailLightMat);
-            tl1.position.set(-0.6, 0.58, -2.25);
-            carGroup.add(tl1);
-            const tl2 = new THREE.Mesh(tailGeo, tailLightMat);
-            tl2.position.set(0.6, 0.58, -2.25);
-            carGroup.add(tl2);
-
-            // Side mirrors
-            const mirrorGeo = new THREE.BoxGeometry(0.18, 0.12, 0.2);
-            for (let side of [-1, 1]) {
-                const mirror = new THREE.Mesh(mirrorGeo, bodyMat);
-                mirror.position.set(side * 1.05, 0.82, 0.5);
-                carGroup.add(mirror);
-                const mirrorArm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.25), chromeMat);
-                mirrorArm.position.set(side * 0.98, 0.78, 0.4);
-                carGroup.add(mirrorArm);
-            }
-
-            // Front bumper
-            const bumperFrontGeo = new THREE.BoxGeometry(2.1, 0.3, 0.3);
-            const bumperFront = new THREE.Mesh(bumperFrontGeo, accentMat);
-            bumperFront.position.set(0, 0.38, 2.3);
-            bumperFront.castShadow = true;
-            carGroup.add(bumperFront);
-
-            // Rear bumper
-            const bumperRearGeo = new THREE.BoxGeometry(2.1, 0.3, 0.3);
-            const bumperRear = new THREE.Mesh(bumperRearGeo, accentMat);
-            bumperRear.position.set(0, 0.38, -2.3);
-            bumperRear.castShadow = true;
-            carGroup.add(bumperRear);
-
-            // Spoiler
-            const spoilerGeo = new THREE.BoxGeometry(1.9, 0.08, 0.5);
-            const spoiler = new THREE.Mesh(spoilerGeo, bodyMat);
-            spoiler.position.set(0, 0.9, -2.15);
-            spoiler.castShadow = true;
-            carGroup.add(spoiler);
-
-            const spoilerArmGeo = new THREE.BoxGeometry(0.12, 0.25, 0.12);
-            for (let sx of [-0.7, 0.7]) {
-                const spoilerArm = new THREE.Mesh(spoilerArmGeo, chromeMat);
-                spoilerArm.position.set(sx, 0.82, -2.15);
-                carGroup.add(spoilerArm);
-            }
-
-            // Exhaust pipes
-            const exhaustGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.35, 8);
-            for (let ex of [-0.4, 0.4]) {
-                const exhaust = new THREE.Mesh(exhaustGeo, chromeMat);
-                exhaust.rotation.x = Math.PI / 2;
-                exhaust.position.set(ex, 0.35, -2.35);
-                carGroup.add(exhaust);
-            }
-
-            // Wheels
-            const wheelGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.25, 16);
-            const hubGeo = new THREE.CylinderGeometry(0.15, 0.15, 0.28, 8);
-            const wheelPositions = [
-                [-1.05, 0.35, 1.3],
-                [1.05, 0.35, 1.3],
-                [-1.05, 0.35, -1.3],
-                [1.05, 0.35, -1.3],
-            ];
-            for (let wp of wheelPositions) {
-                const wheel = new THREE.Mesh(wheelGeo, wheelMat);
-                wheel.rotation.z = Math.PI / 2;
-                wheel.position.set(wp[0], wp[1], wp[2]);
-                wheel.castShadow = true;
-                wheel.receiveShadow = true;
-                carGroup.add(wheel);
-                carWheelMeshes.push(wheel);
-
-                const hub = new THREE.Mesh(hubGeo, chromeMat);
-                hub.rotation.z = Math.PI / 2;
-                hub.position.set(wp[0], wp[1], wp[2]);
-                carGroup.add(hub);
-            }
-
-            carGroup.position.set(0, 0.35, 0);
-            carGroup.rotation.y = 0;
-            scene.add(carGroup);
-        }
-
-        // ============================================
-        // TRACK CREATION
-        // ============================================
-        let trackCurve = null;
-        let trackSamples = [];
-        let trackGroup = null;
-        let startLinePositions = [];
-        let currentTrackWidth = 12;
-        let wallMeshes = [];
-
-        function createTrack(mapIndex) {
-            // Clear old track
-            if (trackGroup) {
-                scene.remove(trackGroup);
-                trackGroup.traverse(child => {
-                    if (child.geometry) child.geometry.dispose();
-                    if (child.material) child.material.dispose();
-                });
-            }
-            wallMeshes = [];
-            trackGroup = new THREE.Group();
-
-            const mapDef = MAP_DEFS[mapIndex];
-            const rawPts = mapDef.pts.map(p => new THREE.Vector3(p[0], 0, p[1]));
-
-            trackCurve = new THREE.CatmullRomCurve3(rawPts, true, 'catmullrom', 0.5);
-
-            // Sample track
-            trackSamples = [];
-            const numSamples = 350;
-            for (let i = 0; i < numSamples; i++) {
-                const t = i / numSamples;
-                const pos = trackCurve.getPointAt(t);
-                const tangent = trackCurve.getTangentAt(t);
-                trackSamples.push({ t, pos: pos.clone(), tangent: tangent.clone() });
-            }
-
-            // Track surface (flat ribbon)
-            const trackWidth = currentTrackWidth;
-            const halfW = trackWidth / 2;
-            const vertices = [];
-            const indices = [];
-            const uvs = [];
-            const normals = [];
-
-            const up = new THREE.Vector3(0, 1, 0);
-
-            for (let i = 0; i <= numSamples; i++) {
-                const idx = i % numSamples;
-                const sample = trackSamples[idx];
-                const tangent = sample.tangent;
-                const perp = new THREE.Vector3().crossVectors(tangent, up).normalize();
-                const left = sample.pos.clone().add(perp.clone().multiplyScalar(halfW));
-                const right = sample.pos.clone().add(perp.clone().multiplyScalar(-halfW));
-
-                vertices.push(left.x, 0, left.z);
-                vertices.push(right.x, 0, right.z);
-                uvs.push(0, i / numSamples);
-                uvs.push(1, i / numSamples);
-                normals.push(0, 1, 0, 0, 1, 0);
-            }
-
-            for (let i = 0; i < numSamples; i++) {
-                const a = i * 2;
-                const b = i * 2 + 1;
-                const c = (i + 1) * 2;
-                const d = (i + 1) * 2 + 1;
-                indices.push(a, c, b);
-                indices.push(b, c, d);
-            }
-
-            const trackGeo = new THREE.BufferGeometry();
-            trackGeo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-            trackGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-            trackGeo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-            trackGeo.setIndex(indices);
-            trackGeo.computeVertexNormals();
-
-            const trackMat = new THREE.MeshStandardMaterial({
-                color: 0x2a2a2a,
-                roughness: 0.6,
-                metalness: 0.1,
-            });
-            const trackMesh = new THREE.Mesh(trackGeo, trackMat);
-            trackMesh.receiveShadow = true;
-            trackGroup.add(trackMesh);
-
-            // Edge lines (white)
-            const edgeLineWidth = 0.25;
-            const edgeVertices = [];
-            const edgeIndices = [];
-            for (let i = 0; i <= numSamples; i++) {
-                const idx = i % numSamples;
-                const sample = trackSamples[idx];
-                const tangent = sample.tangent;
-                const perp = new THREE.Vector3().crossVectors(tangent, up).normalize();
-
-                const outerL = sample.pos.clone().add(perp.clone().multiplyScalar(halfW - edgeLineWidth));
-                const innerL = sample.pos.clone().add(perp.clone().multiplyScalar(halfW));
-                const outerR = sample.pos.clone().add(perp.clone().multiplyScalar(-halfW + edgeLineWidth));
-                const innerR = sample.pos.clone().add(perp.clone().multiplyScalar(-halfW));
-
-                edgeVertices.push(innerL.x, 0.02, innerL.z, outerL.x, 0.02, outerL.z);
-                edgeVertices.push(outerR.x, 0.02, outerR.z, innerR.x, 0.02, innerR.z);
-            }
-            for (let i = 0; i < numSamples; i++) {
-                const a = i * 4;
-                const b = i * 4 + 1;
-                const c = (i + 1) * 4;
-                const d = (i + 1) * 4 + 1;
-                edgeIndices.push(a, c, b, b, c, d);
-                const e = i * 4 + 2;
-                const f = i * 4 + 3;
-                const g = (i + 1) * 4 + 2;
-                const h = (i + 1) * 4 + 3;
-                edgeIndices.push(e, g, f, f, g, h);
-            }
-
-            const edgeGeo = new THREE.BufferGeometry();
-            edgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(edgeVertices, 3));
-            edgeGeo.setIndex(edgeIndices);
-            edgeGeo.computeVertexNormals();
-            const edgeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0.2 });
-            const edgeMesh = new THREE.Mesh(edgeGeo, edgeMat);
-            edgeMesh.receiveShadow = true;
-            trackGroup.add(edgeMesh);
-
-            // Walls
-            const wallHeight = 1.2;
-            const wallThickness = 0.35;
-            const wallVertices = [];
-            const wallIndices = [];
-            const wallNormals = [];
-
-            for (let side = -1; side <= 1; side += 2) {
-                for (let i = 0; i <= numSamples; i++) {
-                    const idx = i % numSamples;
-                    const sample = trackSamples[idx];
-                    const tangent = sample.tangent;
-                    const perp = new THREE.Vector3().crossVectors(tangent, up).normalize().multiplyScalar(side);
-                    const base = sample.pos.clone().add(perp.clone().multiplyScalar(halfW + wallThickness / 2));
-                    const top = base.clone().add(new THREE.Vector3(0, wallHeight, 0));
-
-                    wallVertices.push(base.x, 0, base.z, top.x, wallHeight, top.z);
-                    wallNormals.push(perp.x, 0, perp.z, perp.x, 0, perp.z);
-                }
-                const offset = (side === -1) ? 0 : numSamples * 2 + 2;
-                for (let i = 0; i < numSamples; i++) {
-                    const a = offset + i * 2;
-                    const b = offset + i * 2 + 1;
-                    const c = offset + (i + 1) * 2;
-                    const d = offset + (i + 1) * 2 + 1;
-                    wallIndices.push(a, c, b, b, c, d);
-                }
-            }
-
-            const wallGeo = new THREE.BufferGeometry();
-            wallGeo.setAttribute('position', new THREE.Float32BufferAttribute(wallVertices, 3));
-            wallGeo.setAttribute('normal', new THREE.Float32BufferAttribute(wallNormals, 3));
-            wallGeo.setIndex(wallIndices);
-            wallGeo.computeVertexNormals();
-            const wallMat = new THREE.MeshStandardMaterial({
-                color: 0xcc2222,
-                roughness: 0.4,
-                metalness: 0.3,
-            });
-            const wallMesh = new THREE.Mesh(wallGeo, wallMat);
-            wallMesh.castShadow = true;
-            wallMesh.receiveShadow = true;
-            trackGroup.add(wallMesh);
-            wallMeshes.push(wallMesh);
-
-            // Wall top stripes (white/red alternating)
-            const stripeVertices = [];
-            const stripeIndices = [];
-            const stripeColors = [];
-            for (let side = -1; side <= 1; side += 2) {
-                for (let i = 0; i <= numSamples; i++) {
-                    const idx = i % numSamples;
-                    const sample = trackSamples[idx];
-                    const tangent = sample.tangent;
-                    const perp = new THREE.Vector3().crossVectors(tangent, up).normalize().multiplyScalar(side);
-                    const base = sample.pos.clone().add(perp.clone().multiplyScalar(halfW + wallThickness / 2));
-                    const top = base.clone().add(new THREE.Vector3(0, wallHeight, 0));
-                    const innerTop = top.clone().add(perp.clone().multiplyScalar(-wallThickness));
-
-                    stripeVertices.push(top.x, wallHeight + 0.02, top.z);
-                    stripeVertices.push(innerTop.x, wallHeight + 0.02, innerTop.z);
-                    const stripeColor = (Math.floor(i / 8) % 2 === 0) ? 1.0 : 0.3;
-                    stripeColors.push(stripeColor, stripeColor, stripeColor, stripeColor, stripeColor, stripeColor);
-                }
-                const offset = (side === -1) ? 0 : (numSamples + 1) * 2;
-                for (let i = 0; i < numSamples; i++) {
-                    const a = offset + i * 2;
-                    const b = offset + i * 2 + 1;
-                    const c = offset + (i + 1) * 2;
-                    const d = offset + (i + 1) * 2 + 1;
-                    stripeIndices.push(a, c, b, b, c, d);
-                }
-            }
-            const stripeGeo = new THREE.BufferGeometry();
-            stripeGeo.setAttribute('position', new THREE.Float32BufferAttribute(stripeVertices, 3));
-            stripeGeo.setAttribute('color', new THREE.Float32BufferAttribute(stripeColors, 3));
-            stripeGeo.setIndex(stripeIndices);
-            stripeGeo.computeVertexNormals();
-            const stripeMat = new THREE.MeshStandardMaterial({
-                vertexColors: true,
-                roughness: 0.5,
-                metalness: 0.1,
-                emissive: 0x333333,
-                emissiveIntensity: 0.2,
-            });
-            const stripeMesh = new THREE.Mesh(stripeGeo, stripeMat);
-            trackGroup.add(stripeMesh);
-
-            // Start/Finish line
-            const sfPos = trackSamples[0].pos;
-            const sfTangent = trackSamples[0].tangent;
-            const sfPerp = new THREE.Vector3().crossVectors(sfTangent, up).normalize();
-            const sfGeo = new THREE.PlaneGeometry(trackWidth - 1, 1.8);
-            const sfMat = new THREE.MeshStandardMaterial({
-                color: 0xffffff,
-                roughness: 0.4,
-                metalness: 0.1,
-                side: THREE.DoubleSide,
-            });
-            const sfMesh = new THREE.Mesh(sfGeo, sfMat);
-            sfMesh.rotation.x = -Math.PI / 2;
-            sfMesh.rotation.z = Math.atan2(sfPerp.x, sfPerp.z);
-            sfMesh.position.set(sfPos.x, 0.03, sfPos.z);
-            sfMesh.receiveShadow = true;
-            trackGroup.add(sfMesh);
-
-            // Checkered pattern on start line
-            const checkGeo = new THREE.PlaneGeometry(trackWidth - 1, 0.6);
-            const checkCanvas = document.createElement('canvas');
-            checkCanvas.width = 128;
-            checkCanvas.height = 16;
-            const ctx = checkCanvas.getContext('2d');
-            const sqSize = 16;
-            for (let x = 0; x < 128; x += sqSize) {
-                for (let y = 0; y < 16; y += sqSize) {
-                    ctx.fillStyle = ((x / sqSize + y / sqSize) % 2 === 0) ? '#ffffff' : '#1a1a1a';
-                    ctx.fillRect(x, y, sqSize, sqSize);
-                }
-            }
-            const checkTexture = new THREE.CanvasTexture(checkCanvas);
-            const checkMat = new THREE.MeshStandardMaterial({
-                map: checkTexture,
-                roughness: 0.5,
-                metalness: 0.1,
-                side: THREE.DoubleSide,
-            });
-            const checkMesh = new THREE.Mesh(checkGeo, checkMat);
-            checkMesh.rotation.x = -Math.PI / 2;
-            checkMesh.rotation.z = Math.atan2(sfPerp.x, sfPerp.z);
-            checkMesh.position.set(sfPos.x, 0.04, sfPos.z);
-            trackGroup.add(checkMesh);
-
-            startLinePositions = [sfPos.clone(), sfTangent.clone(), sfPerp.clone()];
-
-            scene.add(trackGroup);
-        }
-
-        // ============================================
-        // DECORATIONS
-        // ============================================
-        let decorationGroup = null;
-
-        function createDecorations(mapIndex) {
-            if (decorationGroup) {
-                scene.remove(decorationGroup);
-                decorationGroup.traverse(child => {
-                    if (child.geometry) child.geometry.dispose();
-                    if (child.material) child.material.dispose();
-                });
-            }
-            decorationGroup = new THREE.Group();
-
-            const treeMat = new THREE.MeshStandardMaterial({ color: 0x2a5a2a, roughness: 0.8, metalness: 0.1 });
-            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5a3a1a, roughness: 0.9, metalness: 0.05 });
-            const rockMat = new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.85, metalness: 0.1 });
-
-            const numDecor = 40;
-            const placed = new Set();
-
-            for (let i = 0; i < numDecor; i++) {
-                const randT = Math.random();
-                const pos = trackCurve.getPointAt(randT);
-                const tangent = trackCurve.getTangentAt(randT);
-                const up = new THREE.Vector3(0, 1, 0);
-                const perp = new THREE.Vector3().crossVectors(tangent, up).normalize();
-                const dist = currentTrackWidth / 2 + 4 + Math.random() * 25;
-                const side = Math.random() > 0.5 ? 1 : -1;
-                const decPos = pos.clone().add(perp.clone().multiplyScalar(side * dist));
-
-                const key = Math.round(decPos.x / 5) + '_' + Math.round(decPos.z / 5);
-                if (placed.has(key)) continue;
-                placed.add(key);
-
-                if (Math.random() > 0.35) {
-                    // Tree
-                    const treeGroup = new THREE.Group();
-                    const trunkH = 2 + Math.random() * 1.5;
-                    const trunkGeo = new THREE.CylinderGeometry(0.25, 0.35, trunkH, 6);
-                    const trunk = new THREE.Mesh(trunkGeo, trunkMat);
-                    trunk.position.y = trunkH / 2;
-                    trunk.castShadow = true;
-                    treeGroup.add(trunk);
-
-                    const crownR = 1.8 + Math.random() * 1.5;
-                    const crownGeo = new THREE.SphereGeometry(crownR, 8, 6);
-                    const crown = new THREE.Mesh(crownGeo, treeMat);
-                    crown.position.y = trunkH + crownR * 0.6;
-                    crown.castShadow = true;
-                    treeGroup.add(crown);
-
-                    treeGroup.position.copy(decPos);
-                    treeGroup.position.y = 0;
-                    decorationGroup.add(treeGroup);
-                } else {
-                    // Rock
-                    const rockR = 0.6 + Math.random() * 1.2;
-                    const rockGeo = new THREE.DodecahedronGeometry(rockR, 0);
-                    const rock = new THREE.Mesh(rockGeo, rockMat);
-                    rock.position.copy(decPos);
-                    rock.position.y = rockR * 0.4;
-                    rock.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
-                    rock.castShadow = true;
-                    rock.receiveShadow = true;
-                    decorationGroup.add(rock);
-                }
-            }
-
-            scene.add(decorationGroup);
-        }
-
-        // ============================================
-        // CAR PHYSICS & CONTROLS
-        // ============================================
-        let carSpeed = 0;
-        let carHeading = 0;
-        let carPosition = new THREE.Vector3(0, 0.35, 0);
-        let previousT = 0;
-        let currentLapTime = 0;
-        let bestLapTime = Infinity;
-        let lapCount = 1;
-        let lapStarted = false;
-        let gameStarted = false;
-        let lastFrameTime = 0;
-
-        const MAX_SPEED = 32;
-        const ACCELERATION = 18;
-        const BRAKE_DECELERATION = 28;
-        const FRICTION = 3.5;
-        const TURN_SPEED_LOW = 3.2;
-        const TURN_SPEED_HIGH = 0.9;
-        const WALL_PUSH_BACK = 0.25;
-        const WALL_SPEED_PENALTY = 0.6;
-
-        function resetCarOnTrack() {
-            const startPos = trackSamples[0].pos.clone();
-            carPosition.copy(startPos);
-            carPosition.y = 0.35;
-            carSpeed = 0;
-            carHeading = Math.atan2(trackSamples[0].tangent.x, trackSamples[0].tangent.z);
-            previousT = 0;
-            currentLapTime = 0;
-            lapCount = 1;
-            lapStarted = false;
-            gameStarted = false;
-        }
-
-        function updateCar(deltaTime) {
-            if (!gameStarted) {
-                // Check if player started moving
-                if (keyState.up || keyState.down || touchState.gas || touchState.brake) {
-                    gameStarted = true;
-                    lapStartTime = performance.now() / 1000;
-                }
-            }
-
-            const accelerate = keyState.up || touchState.gas;
-            const brake = keyState.down || touchState.brake;
-            const steerLeft = keyState.left || touchState.left;
-            const steerRight = keyState.right || touchState.right;
-
-            // Acceleration
-            if (accelerate) {
-                carSpeed += ACCELERATION * deltaTime;
-            }
-            if (brake) {
-                carSpeed -= BRAKE_DECELERATION * deltaTime;
-                if (carSpeed < -6) carSpeed = -6; // Max reverse speed
-            }
-            // Friction
-            if (!accelerate && !brake) {
-                carSpeed -= FRICTION * deltaTime * Math.sign(carSpeed);
-                if (Math.abs(carSpeed) < 0.1) carSpeed = 0;
-            }
-
-            // Clamp speed
-            carSpeed = Math.max(-6, Math.min(MAX_SPEED, carSpeed));
-
-            // Steering (speed-dependent)
-            const speedFactor = Math.min(Math.abs(carSpeed) / MAX_SPEED, 1);
-            const turnSpeed = TURN_SPEED_LOW + (TURN_SPEED_HIGH - TURN_SPEED_LOW) * speedFactor;
-            const steerInput = (steerLeft ? 1 : 0) - (steerRight ? 1 : 0);
-            carHeading += steerInput * turnSpeed * deltaTime * (carSpeed >= 0 ? 1 : -1);
-
-            // Update position
-            const moveX = Math.sin(carHeading) * carSpeed * deltaTime;
-            const moveZ = Math.cos(carHeading) * carSpeed * deltaTime;
-            carPosition.x += moveX;
-            carPosition.z += moveZ;
-            carPosition.y = 0.35;
-
-            // Collision detection with track walls
-            const halfTrackW = currentTrackWidth / 2 - 0.8;
-
-            // Find closest sample
-            let minDist = Infinity;
-            let closestSample = null;
-            for (let sample of trackSamples) {
-                const dx = carPosition.x - sample.pos.x;
-                const dz = carPosition.z - sample.pos.z;
-                const dist = dx * dx + dz * dz;
-                if (dist < minDist) {
-                    minDist = dist;
-                    closestSample = sample;
-                }
-            }
-
-            if (closestSample) {
-                const up = new THREE.Vector3(0, 1, 0);
-                const perp = new THREE.Vector3().crossVectors(closestSample.tangent, up).normalize();
-                const diff = new THREE.Vector3(carPosition.x - closestSample.pos.x, 0, carPosition.z - closestSample.pos.z);
-                const lateralDist = diff.dot(perp);
-
-                if (Math.abs(lateralDist) > halfTrackW) {
-                    // Push back
-                    const pushDir = Math.sign(lateralDist);
-                    const excess = Math.abs(lateralDist) - halfTrackW;
-                    carPosition.x -= perp.x * pushDir * excess * WALL_PUSH_BACK;
-                    carPosition.z -= perp.z * pushDir * excess * WALL_PUSH_BACK;
-                    carSpeed *= WALL_SPEED_PENALTY;
-                }
-
-                // Update previous T for lap detection
-                const carT = closestSample.t;
-                if (gameStarted && previousT > 0.85 && carT < 0.15) {
-                    // Lap completed!
-                    const now = performance.now() / 1000;
-                    const lapTime = now - lapStartTime;
-                    if (lapTime < bestLapTime) {
-                        bestLapTime = lapTime;
-                        localStorage.setItem('bestLapTime', bestLapTime.toFixed(2));
-                    }
-                    lapCount++;
-                    currentLapTime = 0;
-                    lapStartTime = now;
-                }
-                previousT = carT;
-
-                if (gameStarted) {
-                    currentLapTime = performance.now() / 1000 - lapStartTime;
-                }
-            }
-
-            // Update car visual position
-            carGroup.position.copy(carPosition);
-            carGroup.rotation.y = carHeading;
-
-            // Spin wheels
-            const wheelSpin = carSpeed * deltaTime * 3;
-            for (let wheel of carWheelMeshes) {
-                wheel.rotation.x += wheelSpin;
-            }
-        }
-
-        // ============================================
-        // CAMERA
-        // ============================================
-        let cameraTarget = new THREE.Vector3(0, 3, -8);
-        let cameraLookAt = new THREE.Vector3(0, 1, 0);
-        let cameraSmoothPos = new THREE.Vector3(0, 12, -18);
-        let cameraSmoothLook = new THREE.Vector3(0, 0, 0);
-
-        function updateCamera(deltaTime) {
-            const behind = new THREE.Vector3(
-                carPosition.x - Math.sin(carHeading) * 10,
-                6 + carSpeed * 0.08,
-                carPosition.z - Math.cos(carHeading) * 10
-            );
-            const lookAt = new THREE.Vector3(
-                carPosition.x + Math.sin(carHeading) * 3,
-                1.2,
-                carPosition.z + Math.cos(carHeading) * 3
-            );
-
-            const smoothFactor = Math.min(1, deltaTime * 6);
-            cameraSmoothPos.lerp(behind, smoothFactor);
-            cameraSmoothLook.lerp(lookAt, smoothFactor);
-
-            camera.position.copy(cameraSmoothPos);
-            camera.lookAt(cameraSmoothLook);
-        }
-
-        // ============================================
-        // UI MANAGEMENT
-        // ============================================
-        function showOverlay(id) {
-            const overlays = ['mainMenu', 'skinSelect', 'mapSelect', 'quitScreen'];
-            overlays.forEach(oid => {
-                const el = document.getElementById(oid);
-                if (oid === id) {
-                    el.classList.remove('hidden');
-                } else {
-                    el.classList.add('hidden');
-                }
-            });
-        }
-
-        function goToMapSelect() {
-            showOverlay('mapSelect');
-            gameState = 'mapSelect';
-            populateMapGrid();
-        }
-
-        function goToSkinSelect() {
-            showOverlay('skinSelect');
-            gameState = 'skinSelect';
-            populateSkinGrid();
-        }
-
-        function backToMenu(fromOverlay) {
-            showOverlay('mainMenu');
-            gameState = 'menu';
-        }
-
-        function quitGame() {
-            showOverlay('quitScreen');
-            gameState = 'quit';
-        }
-
-        function confirmSkin() {
-            buildCar(selectedSkinIndex);
-            showOverlay('mainMenu');
-            gameState = 'menu';
-        }
-
-        function confirmMap() {
-            createTrack(selectedMapIndex);
-            createDecorations(selectedMapIndex);
-            resetCarOnTrack();
-            buildCar(selectedSkinIndex);
-            carGroup.position.copy(carPosition);
-            carGroup.rotation.y = carHeading;
-            showOverlay('mainMenu');
-            gameState = 'playing';
-            gameStarted = false;
-            lapStartTime = performance.now() / 1000;
-            currentLapTime = 0;
-
-            // Load best lap
-            const savedBest = localStorage.getItem('bestLapTime');
-            if (savedBest) {
-                bestLapTime = parseFloat(savedBest);
-            }
-
-            if (isTouchDevice) {
-                document.getElementById('touchControls').classList.add('active');
-            }
-        }
-
-        function populateSkinGrid() {
-            const grid = document.getElementById('skinGrid');
-            grid.innerHTML = '';
-            SKIN_COLORS.forEach((skin, idx) => {
-                const div = document.createElement('div');
-                div.className = 'skin-option' + (idx === selectedSkinIndex ? ' selected' : '');
-                div.innerHTML = `
-                    <div class="skin-swatch" style="background: #${skin.color.toString(16).padStart(6,'0')};"></div>
-                    <div class="skin-name">${skin.name}</div>
-                `;
-                div.onclick = () => {
-                    selectedSkinIndex = idx;
-                    populateSkinGrid();
-                };
-                grid.appendChild(div);
-            });
-        }
-
-        function populateMapGrid() {
-            const grid = document.getElementById('mapGrid');
-            grid.innerHTML = '';
-            MAP_DEFS.forEach((map, idx) => {
-                const div = document.createElement('div');
-                div.className = 'map-option' + (idx === selectedMapIndex ? ' selected' : '');
-                div.innerHTML = `
-                    <span class="map-icon">${map.icon}</span>
-                    <div class="map-name">${map.name}</div>
-                    <div class="map-desc">${map.desc}</div>
-                `;
-                div.onclick = () => {
-                    selectedMapIndex = idx;
-                    populateMapGrid();
-                };
-                grid.appendChild(div);
-            });
-        }
-
-        function updateHUD() {
-            const lapTimeEl = document.getElementById('lapTime');
-            const bestLapEl = document.getElementById('bestLap');
-            const lapCounterEl = document.getElementById('lapCounter');
-            const speedEl = document.getElementById('speedVal');
-
-            const displayTime = gameStarted ? currentLapTime : 0;
-            const minutes = Math.floor(displayTime / 60);
-            const seconds = Math.floor(displayTime % 60);
-            const centiseconds = Math.floor((displayTime % 1) * 100);
-            lapTimeEl.textContent = `${minutes}:${seconds.toString().padStart(2,'0')}.${centiseconds.toString().padStart(2,'0')}`;
-
-            if (bestLapTime !== Infinity) {
-                const bm = Math.floor(bestLapTime / 60);
-                const bs = Math.floor(bestLapTime % 60);
-                const bc = Math.floor((bestLapTime % 1) * 100);
-                bestLapEl.textContent = `🏆 Best: ${bm}:${bs.toString().padStart(2,'0')}.${bc.toString().padStart(2,'0')}`;
-            } else {
-                bestLapEl.textContent = '🏆 Best: --:--.--';
-            }
-
-            lapCounterEl.textContent = `LAP ${lapCount}`;
-            speedEl.textContent = Math.round(Math.abs(carSpeed) * 7.5);
-        }
-
-        // ============================================
-        // INPUT HANDLING
-        // ============================================
-        // Keyboard
-        document.addEventListener('keydown', (e) => {
-            const key = e.key.toLowerCase();
-            if (key === 'w' || key === 'arrowup') keyState.up = true;
-            if (key === 's' || key === 'arrowdown') keyState.down = true;
-            if (key === 'a' || key === 'arrowleft') keyState.left = true;
-            if (key === 'd' || key === 'arrowright') keyState.right = true;
-            if (key === 'r' && gameState === 'playing') {
-                resetCarOnTrack();
-                carGroup.position.copy(carPosition);
-                carGroup.rotation.y = carHeading;
-            }
-            if (key === 'escape' && gameState === 'playing') {
-                backToMenu('mainMenu');
-                document.getElementById('touchControls').classList.remove('active');
-            }
-        });
-
-        document.addEventListener('keyup', (e) => {
-            const key = e.key.toLowerCase();
-            if (key === 'w' || key === 'arrowup') keyState.up = false;
-            if (key === 's' || key === 'arrowdown') keyState.down = false;
-            if (key === 'a' || key === 'arrowleft') keyState.left = false;
-            if (key === 'd' || key === 'arrowright') keyState.right = false;
-        });
-
-        // Touch controls
-        function touchLeft(active) { touchState.left = active;
-            e.preventDefault && e.preventDefault(); }
-        function touchRight(active) { touchState.right = active;
-            e.preventDefault && e.preventDefault(); }
-        function touchGas(active) { touchState.gas = active;
-            e.preventDefault && e.preventDefault(); }
-        function touchBrake(active) { touchState.brake = active;
-            e.preventDefault && e.preventDefault(); }
-
-        // Prevent default touch on controls
-        document.querySelectorAll('.touch-btn').forEach(btn => {
-            btn.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
-            btn.addEventListener('touchend', (e) => e.preventDefault(), { passive: false });
-        });
-
-        // ============================================
-        // GAME LOOP
-        // ============================================
-        function animate(timestamp) {
-            requestAnimationFrame(animate);
-
-            const now = timestamp / 1000;
-            const deltaTime = Math.min(0.05, now - (lastFrameTime || now));
-            lastFrameTime = now;
-
-            if (gameState === 'playing') {
-                updateCar(deltaTime);
-                updateCamera(deltaTime);
-                updateHUD();
-            } else if (gameState === 'menu' || gameState === 'skinSelect' || gameState === 'mapSelect') {
-                // Slowly rotate the car for display
-                carGroup.rotation.y += deltaTime * 0.4;
-                camera.position.lerp(new THREE.Vector3(0, 3, -10), deltaTime * 2);
-                camera.lookAt(0, 0.8, 0);
-            }
-
-            renderer.render(scene, camera);
-        }
-
-        // ============================================
-        // RESIZE HANDLING
-        // ============================================
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-
-        // ============================================
-        // INITIALIZATION
-        // ============================================
-        function init() {
-            // Load saved skin
-            const savedSkin = localStorage.getItem('selectedSkin');
-            if (savedSkin !== null) selectedSkinIndex = parseInt(savedSkin);
-
-            const savedBest = localStorage.getItem('bestLapTime');
-            if (savedBest) bestLapTime = parseFloat(savedBest);
-
-            buildCar(selectedSkinIndex);
-            createTrack(0);
-            createDecorations(0);
-            resetCarOnTrack();
-            carGroup.position.copy(carPosition);
-            carGroup.rotation.y = carHeading;
-
-            // Position camera for menu
-            camera.position.set(0, 5, -12);
-            camera.lookAt(0, 0.8, 0);
-
-            showOverlay('mainMenu');
-            gameState = 'menu';
-
-            if (isTouchDevice) {
-                // Don't show touch controls until game starts
-                document.getElementById('touchControls').classList.remove('active');
-            }
-
-            updateHUD();
-            requestAnimationFrame(animate);
-        }
-
-        // Save skin selection when changed
-        const originalConfirmSkin = confirmSkin;
-        confirmSkin = function() {
-            localStorage.setItem('selectedSkin', selectedSkinIndex);
-            originalConfirmSkin();
+      (() => {
+        const levels = {
+          light: { label: "LIGHT", percent: 18, amount: 0.0018 },
+          medium: { label: "MEDIUM", percent: 46, amount: 0.0048 },
+          severe: { label: "SEVERE", percent: 82, amount: 0.012 },
         };
+        let file = null;
+        let level = "medium";
+        let output = null;
+        let busy = false;
+        const $ = (id) => document.getElementById(id);
+        const input = $("fileInput");
+        const dropzone = $("dropzone");
+        const uploadPanel = $("uploadPanel");
+        const runButton = $("runButton");
+        const resetButton = $("resetButton");
+        const resultBody = $("resultBody");
+        const status = $("status");
 
-        // Start the game
-        init();
+        const bytes = (value) => value < 1024 ? `${value} B` : value < 1048576 ? `${(value / 1024).toFixed(1)} KB` : `${(value / 1048576).toFixed(2)} MB`;
+        const ext = (name) => { const i = name.lastIndexOf("."); return i > -1 ? name.slice(i).toLowerCase() : ""; };
+        const kind = (f) => f.type.startsWith("image/") ? "IMAGE" : f.type.startsWith("video/") ? "VIDEO" : f.type === "application/pdf" || ext(f.name) === ".pdf" ? "PDF" : [".ppt",".pptx"].includes(ext(f.name)) || f.type.includes("presentation") ? "SLIDES" : "FILE";
+        const escapeHtml = (value) => value.replace(/[&<>"']/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" }[char]));
+        const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+        const setStatus = (text) => { status.textContent = text; };
 
-        // Handle visibility change for smoothness
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) {
-                lastFrameTime = 0;
-            }
-        });
+        function renderFile() {
+          if (!file) {
+            dropzone.hidden = false;
+            $("fileCard")?.remove();
+            runButton.disabled = true;
+            resetButton.hidden = true;
+            setStatus("AWAITING FILE");
+            resultBody.innerHTML = `<div class="result-placeholder"><div style="font-size:25px">□</div><strong>Nothing damaged yet.</strong><small>Your corrupted copy will appear here when the instrument has finished.</small></div>`;
+            return;
+          }
+          dropzone.hidden = true;
+          $("fileCard")?.remove();
+          const card = document.createElement("div");
+          card.className = "file-card"; card.id = "fileCard";
+          card.innerHTML = `<div class="file-icon">□</div><div class="file-details"><strong title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</strong><span>${kind(file)} <i>·</i> ${bytes(file.size)}</span><span class="file-ready">Original secured in memory</span></div><button class="icon-button" type="button" aria-label="Remove source file">×</button>`;
+          card.querySelector("button").onclick = reset;
+          dropzone.parentNode.insertBefore(card, dropzone);
+          runButton.disabled = false;
+          resetButton.hidden = false;
+          output = null;
+          setStatus("READY TO RUN");
+          resultBody.innerHTML = `<div class="result-ready"><div class="ready-icon">□</div><div><strong>${escapeHtml(file.name)}</strong><small>Set the profile, then run the instrument.</small></div></div>`;
+        }
+
+        function choose(next) {
+          if (!next || busy) return;
+          file = next; renderFile();
+        }
+
+        function reset() {
+          file = null; output = null; input.value = ""; busy = false;
+          $("runLabel").textContent = "Corrupt this file"; $("runIcon").textContent = "→";
+          renderFile();
+        }
+
+        async function mutateFile(source, intensity, progress) {
+          const data = new Uint8Array(await source.arrayBuffer());
+          const amount = Math.min(240000, Math.max(64, Math.floor(data.length * levels[intensity].amount)));
+          let seed = (data.length ^ levels[intensity].percent ^ 0x9e3779b9) >>> 0;
+          const next = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return seed >>> 0; };
+          for (let i = 0; i < amount; i++) {
+            const position = next() % Math.max(1, data.length);
+            data[position] = levels[intensity].percent > 60 ? next() & 255 : data[position] ^ (1 << (next() % 8));
+            if (i % Math.max(1, Math.floor(amount / 14)) === 0) { progress(Math.min(80, 8 + Math.round(i / amount * 72))); await wait(0); }
+          }
+          progress(84);
+          if (!source.type.startsWith("image/") || typeof createImageBitmap === "undefined") return new Blob([data], { type: source.type || "application/octet-stream" });
+          let image;
+          try { image = await createImageBitmap(new Blob([data], { type: source.type })); }
+          catch { try { image = await createImageBitmap(source); } catch { return new Blob([data], { type: source.type || "application/octet-stream" }); } }
+          const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height;
+          const context = canvas.getContext("2d"); context.drawImage(image, 0, 0);
+          const bands = Math.max(3, Math.round(levels[intensity].percent / 10));
+          context.globalAlpha = Math.min(.88, .14 + levels[intensity].percent / 135);
+          context.fillStyle = "#0d0d0d";
+          for (let i = 0; i < bands; i++) context.fillRect(0, Math.round((i + 1) / (bands + 1) * canvas.height), canvas.width, Math.max(2, Math.round(canvas.height * .006)));
+          context.globalAlpha = 1;
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, source.type === "image/png" ? "image/png" : "image/jpeg", .32));
+          image.close(); progress(96);
+          return blob || new Blob([data], { type: source.type || "application/octet-stream" });
+        }
+
+        async function run() {
+          if (!file || busy) return;
+          busy = true; runButton.disabled = true; $("runLabel").textContent = "Working through bytes"; setStatus("PROCESSING");
+          resultBody.innerHTML = `<div class="result-working"><div class="working-row"><div class="ready-icon">◌</div><div class="progress-wrap"><div class="mono">MUTATING LOCAL BYTES</div><div class="progress-track"><span id="progressBar"></span></div></div><span class="progress-number" id="progressNumber">04%</span></div><small>Writing a separate copy · original remains untouched</small></div>`;
+          const progress = (value) => { $("progressBar").style.width = value + "%"; $("progressNumber").textContent = String(value).padStart(2, "0") + "%"; };
+          try {
+            output = await mutateFile(file, level, progress); progress(100); await wait(180);
+            const name = file.name.replace(/\.[^/.]+$/, "") + ".CORRUPTED" + (ext(file.name) || ".bin");
+            resultBody.innerHTML = `<div class="complete"><div class="complete-icon">✓</div><div class="complete-copy"><p>OPERATION COMPLETE</p><strong>${escapeHtml(name)}</strong><small>${bytes(output.size)} · ${levels[level].label.toLowerCase()} profile applied</small></div><button class="download" id="downloadButton" type="button">↓ Download copy</button></div>`;
+            $("downloadButton").onclick = () => { const url = URL.createObjectURL(output); const link = document.createElement("a"); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+            setStatus("CORRUPTED COPY READY");
+          } catch {
+            resultBody.innerHTML = `<div class="error"><div class="error-icon">!</div><div><p>Something interrupted the process.</p><small>The browser could not process this file. Try a smaller local copy.</small></div></div>`;
+            setStatus("PROCESSING ERROR");
+          } finally {
+            busy = false; runButton.disabled = !file; $("runLabel").textContent = "Corrupt this file"; $("runIcon").textContent = "→";
+          }
+        }
+
+        document.querySelectorAll(".option").forEach((button) => button.addEventListener("click", () => {
+          if (busy) return;
+          level = button.dataset.level;
+          document.querySelectorAll(".option").forEach((item) => { const selected = item === button; item.classList.toggle("selected", selected); item.setAttribute("aria-checked", String(selected)); });
+          $("readout").textContent = `${levels[level].percent}% / ${levels[level].label}`;
+          if (file) setStatus("READY TO RUN");
+        }));
+        dropzone.onclick = () => input.click();
+        input.onchange = () => choose(input.files[0]);
+        ["dragenter", "dragover"].forEach((name) => uploadPanel.addEventListener(name, (event) => { event.preventDefault(); uploadPanel.classList.add("dragging"); }));
+        ["dragleave", "drop"].forEach((name) => uploadPanel.addEventListener(name, (event) => { event.preventDefault(); uploadPanel.classList.remove("dragging"); }));
+        uploadPanel.addEventListener("drop", (event) => choose(event.dataTransfer.files[0]));
+        runButton.onclick = run; resetButton.onclick = reset;
+      })();
     </script>
-</body>
+  </body>
 </html>
